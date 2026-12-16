@@ -12,6 +12,8 @@ public static class CreateWindowsReleaseZip
 {
     private const string ManualFileName = "USER-MANUAL.md";
     private const string Project2DirectoryName = "Project2";
+    private const string DesktopIconAssetPath = "Assets/Desktop_Icon.jpeg";
+    private const string DesktopIconFileName = "Desktop_Icon.jpeg";
 
     [MenuItem("Build/Package Windows Release ZIP")]
     private static void BuildAndPackageWindowsRelease()
@@ -24,6 +26,21 @@ public static class CreateWindowsReleaseZip
         string project2Path = Path.Combine(projectRoot, Project2DirectoryName);
         if (!Directory.Exists(project2Path))
             throw new BuildFailedException($"Required Project2 directory not found: {project2Path}");
+
+        string desktopIconPath = Path.Combine(projectRoot, DesktopIconAssetPath.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(desktopIconPath))
+            throw new BuildFailedException($"Required desktop icon not found: {desktopIconPath}");
+
+        Texture2D desktopIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(DesktopIconAssetPath);
+        if (desktopIcon == null)
+            throw new BuildFailedException($"Desktop icon could not be loaded as a texture: {DesktopIconAssetPath}");
+
+        int[] iconSizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Application);
+        if (iconSizes.Length == 0)
+            throw new BuildFailedException("Unity returned no supported Windows application icon sizes.");
+
+        PlayerSettings.SetIcons(NamedBuildTarget.Standalone,
+            Enumerable.Repeat(desktopIcon, iconSizes.Length).ToArray(), IconKind.Application);
 
         EditorBuildSettingsScene[] enabledScenes = EditorBuildSettings.scenes
             .Where(scene => scene.enabled)
@@ -56,6 +73,8 @@ public static class CreateWindowsReleaseZip
         BuildReport report = BuildPipeline.BuildPlayer(options);
         if (report.summary.result != BuildResult.Succeeded)
             throw new BuildFailedException($"Windows player build failed: {report.summary.result}");
+
+        File.Copy(desktopIconPath, Path.Combine(stagingDirectory, DesktopIconFileName), true);
 
         using (var archive = ZipFile.Open(archivePath, ZipArchiveMode.Create))
         {

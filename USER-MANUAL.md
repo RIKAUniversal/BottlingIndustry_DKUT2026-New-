@@ -39,7 +39,7 @@ If the helper cannot access shared memory, run the app and PLCSimUnity at the sa
 | Move faster | Hold Shift |
 | Upright a fallen bottle | Click **Pick up bottle** above it, or click the bottle |
 | Move an upright bottle | Left-click and drag |
-| Reset movable objects and camera | **Reset Scene** button |
+| Reset movable objects, scene bottles, and camera | **Reset Scene** button |
 | Reset camera only | R |
 | Toggle fullscreen | F or the **Fullscreen** button |
 | Show or hide help | H or the **Help** button |
@@ -48,7 +48,7 @@ If the helper cannot access shared memory, run the app and PLCSimUnity at the sa
 
 To connect components, click a connector endpoint, then click the compatible endpoint. The connector snaps into place; clicking either end of a connected pair disconnects it. In VR, select one endpoint and then select the compatible endpoint. The app checks connector standard, keying, gender, and occupancy before connecting; incompatible attempts display feedback. Selecting a cable connector deploys its cable from the rack.
 
-In VR, fallen bottles show a **PICK UP BOTTLE** prompt above them; select that prompt or grab the bottle to turn it upright. The **Reset Scene** button restores movable objects to their starting positions and resets the desktop camera; **R** resets only the camera.
+In VR, fallen bottles show a **PICK UP BOTTLE** prompt above them; select that prompt or grab the bottle to turn it upright. The desktop **Reset Scene** button restores movable objects and all production-line bottles to their starting positions, then resets the desktop camera; **R** resets only the camera.
 
 Use the top-right **Settings** button to adjust display mode and size, graphics quality, frame rate, and camera controls. Settings are saved on this Windows account. Close the app with its window close button or **Alt+F4**.
 
@@ -72,4 +72,4 @@ This manual covers the Windows player. Developers working with the Unity source 
 
 ## Privacy and release contents
 
-The release ZIP contains the built Windows player, its runtime data and required runtime dependencies, this manual, and the Project2 PLC demonstration project folder. It does not contain the Unity Editor project, scenes as editable project files, source-control metadata, or the developer's local Unity cache. Unity's compiled managed assemblies and application data are part of the player and may be inspectable with third-party tools; a build cannot guarantee that all implementation details are secret. Do not put passwords, API keys, private certificates, or other secrets in Unity assets or application configuration.
+The release ZIP contains the built Windows player (with the desktop application icon embedded in the executable), a copy of the desktop icon artwork, its runtime data and required runtime dependencies, this manual, and the Project2 PLC demonstration project folder. It does not contain the Unity Editor project, scenes as editable project files, source-control metadata, or the developer's local Unity cache. Unity's compiled managed assemblies and application data are part of the player and may be inspectable with third-party tools; a build cannot guarantee that all implementation details are secret. Do not put passwords, API keys, private certificates, or other secrets in Unity assets or application configuration.

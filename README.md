@@ -11,7 +11,7 @@ For the Unity project tree, project-owned classes and services, key functions, a
 ## Create and distribute a Windows release
 
 1. In Unity Player Settings, set **Version** to a new numeric version greater than the previous build (for example, `1.1.0`). The standalone app's version and ZIP name use this value.
-2. Select **Build > Package Windows Release ZIP**. The Windows x64 player and a versioned ZIP are created under `Builds\Releases`. The ZIP contains the player, required runtime files, `USER-MANUAL.md`, and the updater script included with the player. It excludes Unity project files and debug symbols.
+2. Select **Build > Package Windows Release ZIP**. The Windows x64 player and a versioned ZIP are created under `Builds\Releases`. The build embeds `Assets/Desktop_Icon.jpeg` as the executable's application icon and includes a copy of that artwork in the ZIP. The ZIP also contains the player, required runtime files, `USER-MANUAL.md`, and the `Project2` PLC demonstration folder; it excludes Unity project files and debug symbols.
 3. Upload the ZIP to the project's Google Drive distribution location and set access so intended users can download it. Replace the pending Google Drive link above with the stable share link. Preserve the ZIP's generated filename.
 4. Test the shared link in a private/incognito browser session, then download, extract, and launch the ZIP on a clean Windows install.
 
