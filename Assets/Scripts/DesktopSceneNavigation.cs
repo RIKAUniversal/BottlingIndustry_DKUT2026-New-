@@ -1236,6 +1236,7 @@ public class DesktopSceneNavigation : MonoBehaviour
         }
 
         manager.StartSubsystems();
+
         if (!XRSettings.isDeviceActive)
             Debug.LogWarning("[DesktopSceneNavigation] XR subsystems started, but no active headset display was detected.", this);
         else

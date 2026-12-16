@@ -9,16 +9,12 @@ using System.Threading;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.XR;
-using XRInputDevice = UnityEngine.XR.InputDevice;
-using XRCommonUsages = UnityEngine.XR.CommonUsages;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
-#if UNITY_XR_INTERACTION_TOOLKIT
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
-#endif
 using Debug = UnityEngine.Debug;
 
 /// <summary>
@@ -142,11 +138,7 @@ public class WinCCScreenReceiver : MonoBehaviour
     private Coroutine _releaseCoroutine;
 #endif
 
-#if UNITY_XR_INTERACTION_TOOLKIT
     private XRSimpleInteractable _xrInteractable;
-#endif
-    private XRInputDevice _xrControllerPressDevice;
-    private bool _xrControllerPressActive;
 
     private const int StatusByteOffset = 64;
     private const int FrameSequenceOffset = 104;
@@ -384,21 +376,35 @@ public class WinCCScreenReceiver : MonoBehaviour
 
     private void ConfigureXrInteractable()
     {
-#if UNITY_XR_INTERACTION_TOOLKIT
-        if (!enableXrInteraction || _screenOverlay == null)
+        if (!enableXrInteraction || !XRSettings.isDeviceActive || _screenOverlay == null || _xrInteractable != null)
             return;
 
         _xrInteractable = _screenOverlay.AddComponent<XRSimpleInteractable>();
         _xrInteractable.colliders.Add(_screenCollider);
         _xrInteractable.selectEntered.AddListener(HandleXrSelectEntered);
         _xrInteractable.selectExited.AddListener(HandleXrSelectExited);
-#endif
     }
 
-#if UNITY_XR_INTERACTION_TOOLKIT
+    private void RemoveXrInteractable()
+    {
+        if (_xrInteractable == null)
+            return;
+
+        _xrInteractable.selectEntered.RemoveListener(HandleXrSelectEntered);
+        _xrInteractable.selectExited.RemoveListener(HandleXrSelectExited);
+        Destroy(_xrInteractable);
+        _xrInteractable = null;
+
+        if (_isXrHoldingPress)
+        {
+            UpdateVirtualCursor(false, Vector3.zero, false);
+            OnXrPressUp();
+        }
+    }
+
     private void HandleXrSelectEntered(SelectEnterEventArgs args)
     {
-        if (!forwardMouseClicksToRuntime || !enableXrInteraction)
+        if (!XRSettings.isDeviceActive || !forwardMouseClicksToRuntime || !enableXrInteraction)
             return;
 
         Vector3 hitWorldPoint = _screenOverlay.transform.position;
@@ -426,7 +432,6 @@ public class WinCCScreenReceiver : MonoBehaviour
             OnXrPressUp();
         }
     }
-#endif
 
     public void OnXrPressDown(Vector3 worldHitPoint)
     {
@@ -494,7 +499,11 @@ public class WinCCScreenReceiver : MonoBehaviour
 
     private void Update()
     {
-        HandleXrControllerInput();
+        if (XRSettings.isDeviceActive)
+            ConfigureXrInteractable();
+        else
+            RemoveXrInteractable();
+
         HandlePointerInput();
 
         if (_view == null)
@@ -1379,14 +1388,7 @@ public class WinCCScreenReceiver : MonoBehaviour
     private void OnDestroy()
     {
         ForceImmediateRelease();
-
-#if UNITY_XR_INTERACTION_TOOLKIT
-        if (_xrInteractable != null)
-        {
-            _xrInteractable.selectEntered.RemoveListener(HandleXrSelectEntered);
-            _xrInteractable.selectExited.RemoveListener(HandleXrSelectExited);
-        }
-#endif
+        RemoveXrInteractable();
 
         DisconnectSharedMemory();
 
