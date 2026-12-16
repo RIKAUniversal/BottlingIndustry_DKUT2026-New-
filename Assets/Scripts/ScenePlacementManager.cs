@@ -49,7 +49,7 @@ public sealed class ScenePlacementManager : MonoBehaviour
     private void RefreshPlaceableObjects()
     {
         placeableObjects.Clear();
-        placeableObjects.AddRange(FindObjectsByType<ScenePlaceableObject>(FindObjectsSortMode.None));
+        placeableObjects.AddRange(FindObjectsByType<ScenePlaceableObject>(FindObjectsInactive.Include, FindObjectsSortMode.None));
     }
 
     public void ResetPlaceableObjects()
@@ -60,5 +60,7 @@ public sealed class ScenePlacementManager : MonoBehaviour
             if (placeable != null)
                 placeable.ResetToStartingPose();
         }
+
+        Physics.SyncTransforms();
     }
 }

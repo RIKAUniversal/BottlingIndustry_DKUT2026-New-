@@ -8,6 +8,9 @@ using System.Text;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.XR;
+using XRInputDevice = UnityEngine.XR.InputDevice;
+using XRCommonUsages = UnityEngine.XR.CommonUsages;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -142,6 +145,8 @@ public class WinCCScreenReceiver : MonoBehaviour
 #if UNITY_XR_INTERACTION_TOOLKIT
     private XRSimpleInteractable _xrInteractable;
 #endif
+    private XRInputDevice _xrControllerPressDevice;
+    private bool _xrControllerPressActive;
 
     private const int StatusByteOffset = 64;
     private const int FrameSequenceOffset = 104;
@@ -489,6 +494,7 @@ public class WinCCScreenReceiver : MonoBehaviour
 
     private void Update()
     {
+        HandleXrControllerInput();
         HandlePointerInput();
 
         if (_view == null)
@@ -531,6 +537,74 @@ public class WinCCScreenReceiver : MonoBehaviour
             Debug.LogError($"[WinCCScreenReceiver] Frame update error: {ex.Message}");
             DisconnectSharedMemory();
         }
+    }
+
+    private void HandleXrControllerInput()
+    {
+        if (_xrControllerPressActive)
+        {
+            bool triggerHeld = _xrControllerPressDevice.isValid && IsControllerTriggerPressed(_xrControllerPressDevice);
+            if (!triggerHeld)
+            {
+                _xrControllerPressActive = false;
+                _isXrHoldingPress = false;
+                OnXrPressUp();
+            }
+            return;
+        }
+
+        if (!XRSettings.isDeviceActive || !enableXrInteraction || !forwardMouseClicksToRuntime || _screenCollider == null)
+            return;
+
+        XRInputDevice leftController = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+        XRInputDevice rightController = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+        if (TryGetControllerScreenHit(rightController, out RaycastHit hit, out bool rightTrigger) && rightTrigger)
+        {
+            BeginXrControllerPress(rightController, hit.point);
+            return;
+        }
+
+        if (TryGetControllerScreenHit(leftController, out hit, out bool leftTrigger) && leftTrigger)
+        {
+            BeginXrControllerPress(leftController, hit.point);
+            return;
+        }
+
+        bool hovering = TryGetControllerScreenHit(rightController, out hit, out _) ||
+                        TryGetControllerScreenHit(leftController, out hit, out _);
+        UpdateVirtualCursor(hovering, hovering ? hit.point : Vector3.zero, false);
+    }
+
+    private bool TryGetControllerScreenHit(XRInputDevice device, out RaycastHit hit, out bool triggerPressed)
+    {
+        hit = default;
+        triggerPressed = false;
+        Vector3 position = Vector3.zero;
+        Quaternion rotation = Quaternion.identity;
+        if (!device.isValid ||
+            !device.TryGetFeatureValue(XRCommonUsages.devicePosition, out position) ||
+            !device.TryGetFeatureValue(XRCommonUsages.deviceRotation, out rotation))
+            return false;
+
+        triggerPressed = IsControllerTriggerPressed(device);
+        return _screenCollider.Raycast(new Ray(position, rotation * Vector3.forward), out hit, 20f);
+    }
+
+    private static bool IsControllerTriggerPressed(XRInputDevice device)
+    {
+        if (device.TryGetFeatureValue(XRCommonUsages.triggerButton, out bool buttonPressed))
+            return buttonPressed;
+
+        return device.TryGetFeatureValue(XRCommonUsages.trigger, out float triggerValue) && triggerValue >= 0.75f;
+    }
+
+    private void BeginXrControllerPress(XRInputDevice device, Vector3 hitPoint)
+    {
+        _xrControllerPressDevice = device;
+        _xrControllerPressActive = true;
+        _isXrHoldingPress = true;
+        UpdateVirtualCursor(true, hitPoint, true);
+        OnXrPressDown(hitPoint);
     }
 
     private void HandlePointerInput()
@@ -1297,6 +1371,7 @@ public class WinCCScreenReceiver : MonoBehaviour
 
     private void OnDisable()
     {
+        _xrControllerPressActive = false;
         ForceImmediateRelease();
         UpdateVirtualCursor(false, Vector3.zero, false);
     }

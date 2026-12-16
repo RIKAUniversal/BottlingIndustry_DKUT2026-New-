@@ -31,6 +31,14 @@ public static class CreateWindowsReleaseZip
         if (enabledScenes.Length == 0)
             throw new BuildFailedException("No enabled scenes are configured in Build Settings.");
 
+        const string desktopIconAssetPath = "Assets/Desktop_Icon.jpeg";
+        string desktopIconFilePath = Path.Combine(projectRoot, desktopIconAssetPath.Replace('/', Path.DirectorySeparatorChar));
+        Texture2D desktopIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(desktopIconAssetPath);
+        if (desktopIcon == null)
+            throw new BuildFailedException($"Required desktop icon not found or not imported as a texture: {desktopIconAssetPath}");
+
+        PlayerSettings.SetIcons(NamedBuildTarget.Standalone, new[] { desktopIcon }, IconKind.Application);
+
         string productName = PlayerSettings.productName;
         string version = SanitizeFileName(PlayerSettings.bundleVersion);
         string buildId = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
@@ -56,6 +64,8 @@ public static class CreateWindowsReleaseZip
         BuildReport report = BuildPipeline.BuildPlayer(options);
         if (report.summary.result != BuildResult.Succeeded)
             throw new BuildFailedException($"Windows player build failed: {report.summary.result}");
+
+        File.Copy(desktopIconFilePath, Path.Combine(stagingDirectory, Path.GetFileName(desktopIconAssetPath)), true);
 
         using (var archive = ZipFile.Open(archivePath, ZipArchiveMode.Create))
         {

@@ -8,10 +8,14 @@ Download the latest Windows app ZIP from the project's Google Drive distribution
 
 For the Unity project tree, project-owned classes and services, key functions, and the way PLC, HMI, XR, and realvirtual dependencies connect at runtime, see [PROJECT-ARCHITECTURE.md](PROJECT-ARCHITECTURE.md). Player operation remains covered by the [user manual](USER-MANUAL.md).
 
+## realvirtual I/O tag browser
+
+In desktop mode, use **I/O Tags** on the top-left HUD to open a non-modal side panel while keeping the scene visible. Search by tag ID, PLC address, description, scene, or object path; filter PLC inputs and outputs; and copy tag IDs or mapped addresses while connecting components. Each row also shows whether the signal is connected. Use **Rescan** to refresh the loaded-scene signal list or **Export Excel** to save an `.xlsx` workbook under the app's persistent data folder. The dashboard, progress controls, and PLC connection panel remain available separately.
+
 ## Create and distribute a Windows release
 
 1. In Unity Player Settings, set **Version** to a new numeric version greater than the previous build (for example, `1.1.0`). The standalone app's version and ZIP name use this value.
-2. Select **Build > Package Windows Release ZIP**. The Windows x64 player and a versioned ZIP are created under `Builds\Releases`. The ZIP contains the player, required runtime files, `USER-MANUAL.md`, and the updater script included with the player. It excludes Unity project files and debug symbols.
+2. Select **Build > Package Windows Release ZIP**. The Windows x64 player and a versioned ZIP are created under `Builds\Releases`. The build uses `Assets/Desktop_Icon.jpeg` for the Windows application icon. The ZIP contains the player, required runtime files, `USER-MANUAL.md`, the icon image, the `Project2` PLC demonstration folder, and the updater script included with the player. It excludes Unity project files and debug symbols.
 3. Upload the ZIP to the project's Google Drive distribution location and set access so intended users can download it. Replace the pending Google Drive link above with the stable share link. Preserve the ZIP's generated filename.
 4. Test the shared link in a private/incognito browser session, then download, extract, and launch the ZIP on a clean Windows install.
 
